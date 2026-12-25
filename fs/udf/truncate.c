@@ -216,13 +216,16 @@ int udf_truncate_extents(struct inode *inode)
 		BUG();
 
 	ret = inode_bmap(inode, first_block, &epos, &eloc, &elen, &offset, &etype);
-	if (ret < 0)
+	if (ret < 0) {
+		brelse(epos.bh);
 		return ret;
+	}
 	byte_offset = (offset << sb->s_blocksize_bits) +
 		(inode->i_size & (sb->s_blocksize - 1));
 	if (ret == 0) {
 		/* We should extend the file? */
 		WARN_ON(byte_offset);
+		brelse(epos.bh);
 		return 0;
 	}
 	epos.offset -= adsize;
